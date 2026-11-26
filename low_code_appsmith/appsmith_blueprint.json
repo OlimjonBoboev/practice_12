@@ -1,0 +1,84 @@
+{
+  "_simulation_notice": "SIMULATED / BLUEPRINT ARTIFACT — Authored locally for Practice Work #12; NOT executed on or exported from a live Appsmith Cloud tenant.",
+  "schemaVersion": "1.0-practice12-blueprint",
+  "platform": "Appsmith (Free Plan Blueprint)",
+  "applicationName": "Smart Campus Room Availability Checker",
+  "pageName": "RoomAvailabilityPage",
+  "widgets": [
+    {
+      "widgetName": "txtHeader",
+      "type": "TEXT_WIDGET",
+      "text": "Campus Room B-204 (Fictional Study Room)"
+    },
+    {
+      "widgetName": "dpStartTime",
+      "type": "DATE_PICKER_WIDGET2",
+      "label": "Future Start Time",
+      "dateFormat": "YYYY-MM-DD HH:mm",
+      "timePrecision": "minute",
+      "defaultDate": "2026-12-01T10:45:00"
+    },
+    {
+      "widgetName": "inpDuration",
+      "type": "INPUT_WIDGET_V2",
+      "inputType": "NUMBER",
+      "label": "Duration (1 - 120 minutes)",
+      "defaultText": "60",
+      "minNum": 1,
+      "maxNum": 120
+    },
+    {
+      "widgetName": "swRoomBlocked",
+      "type": "SWITCH_WIDGET",
+      "label": "Room is currently blocked",
+      "defaultSwitchState": false
+    },
+    {
+      "widgetName": "btnCheckAvailability",
+      "type": "BUTTON_WIDGET",
+      "text": "Check Availability",
+      "onClick": "{{AvailabilityCheckerJS.runCheck();}}"
+    },
+    {
+      "widgetName": "txtDecisionBanner",
+      "type": "TEXT_WIDGET",
+      "renderMode": "PLAIN_TEXT",
+      "text": "{{appsmith.store.lastResult ? appsmith.store.lastResult.decision + ' [' + appsmith.store.lastResult.reasonCode + ']: ' + appsmith.store.lastResult.message : 'Enter a future time and click Check Availability.'}}"
+    },
+    {
+      "widgetName": "tblExistingBookings",
+      "type": "TABLE_WIDGET_V2",
+      "tableData": "{{AvailabilityCheckerJS.FIXED_BOOKINGS}}",
+      "isReadOnly": true
+    }
+  ],
+  "jsObjects": [
+    {
+      "name": "AvailabilityCheckerJS",
+      "body": {
+        "FIXED_BOOKINGS": [
+          {
+            "bookingId": "BK-101",
+            "label": "Algorithms Study Group",
+            "startTime": "2026-12-01T09:00",
+            "endTime": "2026-12-01T10:30"
+          },
+          {
+            "bookingId": "BK-102",
+            "label": "Software Engineering Sync",
+            "startTime": "2026-12-01T12:00",
+            "endTime": "2026-12-01T13:00"
+          },
+          {
+            "bookingId": "BK-103",
+            "label": "System Architecture Review",
+            "startTime": "2026-12-01T15:00",
+            "endTime": "2026-12-01T16:30"
+          }
+        ],
+        "runCheck": "async function () { const rawDate = dpStartTime.formattedDate || dpStartTime.selectedDate; const result = this.evaluate(rawDate, inpDuration.text, swRoomBlocked.isSwitchedOn, new Date().toISOString()); await storeValue('lastResult', result); return result; }",
+        "evaluate": "function (rawStart, rawDuration, isBlocked, referenceNowIso) { const normalizedStart = rawStart ? String(rawStart).trim().replace(' ', 'T') : ''; const start = new Date(normalizedStart); const now = new Date(referenceNowIso); if (!normalizedStart || Number.isNaN(start.getTime())) { return { available: false, isValid: false, decision: 'Invalid Input', reasonCode: 'ERR_INVALID_START_TIME', message: 'Invalid start time format.' }; } if (start.getTime() <= now.getTime()) { return { available: false, isValid: false, decision: 'Invalid Input', reasonCode: 'ERR_START_IN_PAST', message: 'Start time must be strictly in the future.' }; } const durStr = rawDuration === null || rawDuration === undefined ? '' : String(rawDuration).trim(); const duration = durStr ? Number(durStr) : NaN; if (!Number.isInteger(duration) || duration < 1 || duration > 120) { return { available: false, isValid: false, decision: 'Invalid Input', reasonCode: 'ERR_DURATION_OUT_OF_RANGE', message: 'Duration must be an integer between 1 and 120 minutes.' }; } if (Boolean(isBlocked)) { return { available: false, isValid: true, decision: 'Unavailable', reasonCode: 'ROOM_BLOCKED', message: 'ROOM-B204 is currently blocked.' }; } const end = new Date(start.getTime() + duration * 60000); for (const bk of this.FIXED_BOOKINGS) { const bStart = new Date(bk.startTime); const bEnd = new Date(bk.endTime); if (start.getTime() < bEnd.getTime() && bStart.getTime() < end.getTime()) { return { available: false, isValid: true, decision: 'Unavailable', reasonCode: 'BOOKING_OVERLAP', message: 'ROOM-B204 overlaps with ' + bk.bookingId + '.' }; } } return { available: true, isValid: true, decision: 'Available', reasonCode: 'AVAILABLE', message: 'ROOM-B204 is available for the requested slot.' }; }"
+      }
+    }
+  ]
+}

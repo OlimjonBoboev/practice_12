@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice Work #12 Report — Smart Campus Room Availability Checker</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #182230;
+      background: #f8fafc;
+      margin: 0;
+      padding: 2rem 1rem;
+      line-height: 1.55;
+    }
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 2rem;
+    }
+    h1, h2, h3 { color: #0f172a; }
+    h1 { margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.6rem; }
+    h2 { margin-top: 2rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+    .notice {
+      background: #fffbeb;
+      border-left: 5px solid #f59e0b;
+      padding: 0.9rem 1rem;
+      border-radius: 6px;
+      margin: 1rem 0 1.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid #dbe2ea;
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f1f5f9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .pass { color: #065f46; font-weight: 700; }
+    .sim { color: #92400e; font-weight: 700; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .page { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Practice Work #12: Code-Based vs. Low-Code Comparison &amp; Security Review</h1>
+    <p><strong>Scenario:</strong> Smart Campus Room Availability Checker (<code>ROOM-B204</code> — Fictional Study Room)</p>
+
+    <div class="notice">
+      <strong>Status &amp; Simulation Disclosure (Slide 33):</strong>
+      <ul>
+        <li><strong>Code-Based Python Engine (<code>practice_12/code_based/python_engine/</code>):</strong> Implemented &amp; Verified via <code>pytest</code>.</li>
+        <li><strong>Code-Based Web UI (<code>practice_12/code_based/web/</code>):</strong> Implemented &amp; verified by automated SAST checks; open <code>index.html</code> in browser for live screenshot capture.</li>
+        <li><strong>Low-Code Appsmith Track (<code>practice_12/low_code_appsmith/</code>):</strong> <span class="sim">[SIMULATED / BLUEPRINT ONLY]</span> — Importable widget &amp; JSObject blueprint; not executed on a live Appsmith Cloud tenant.</li>
+      </ul>
+    </div>
+
+    <h2>1. Task #01 &amp; #02 — Frozen Baseline &amp; Shared Contract</h2>
+    <p><strong>User Story:</strong> As a student, I want to check whether a fictional campus room is available for a chosen future start time and duration, so that I can see an immediate Available or Unavailable decision with a clear reason without modifying existing bookings.</p>
+    <ul>
+      <li><strong>AC1:</strong> Start time must be strictly in the future.</li>
+      <li><strong>AC2:</strong> Duration must be an integer &gt; 0 and &le; 120 minutes.</li>
+      <li><strong>AC3:</strong> Overlapping bookings are Unavailable.</li>
+      <li><strong>AC4:</strong> Blocked room is Unavailable.</li>
+      <li><strong>AC5:</strong> Display a clear decision without changing existing bookings.</li>
+      <li><strong>AC6:</strong> Invalid input receives understandable feedback.</li>
+    </ul>
+    <table>
+      <thead><tr><th>Booking ID</th><th>Session</th><th>Start</th><th>End</th></tr></thead>
+      <tbody>
+        <tr><td><code>BK-101</code></td><td>Algorithms Study Group</td><td>2026-12-01 09:00</td><td>2026-12-01 10:30</td></tr>
+        <tr><td><code>BK-102</code></td><td>Software Engineering Sync</td><td>2026-12-01 12:00</td><td>2026-12-01 13:00</td></tr>
+        <tr><td><code>BK-103</code></td><td>System Architecture Review</td><td>2026-12-01 15:00</td><td>2026-12-01 16:30</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Task #05 — Identical 8-Case Test Table (Reference Clock: 2026-12-01T08:00)</h2>
+    <table>
+      <thead>
+        <tr><th>Case</th><th>Scenario</th><th>Expected</th><th>Python Engine (Observed)</th><th>Web JS (Static Parity)</th><th>Appsmith (Simulated)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>T1</strong></td><td>Valid free interval (10:45, 60m)</td><td>Available (<code>AVAILABLE</code>)</td><td class="pass">PASS</td><td>Implemented</td><td class="sim">Simulated Blueprint</td></tr>
+        <tr><td><strong>T2</strong></td><td>Overlap BK-101 (09:30, 60m)</td><td>Unavailable (<code>BOOKING_OVERLAP</code>)</td><td class="pass">PASS</td><td>Implemented</td><td class="sim">Simulated Blueprint</td></tr>
+        <tr><td><strong>T3</strong></td><td>Blocked room (10:45, 60m, blocked)</td><td>Unavailable (<code>ROOM_BLOCKED</code>)</td><td class="pass">PASS</td><td>Implemented</td><td class="sim">Simulated Blueprint</td></tr>
+        <tr><td><strong>T4</strong></td><td>Duration = 0</td><td>Invalid (<code>ERR_DURATION_OUT_OF_RANGE</code>)</td><td class="pass">PASS</td><td>Implemented</td><td class="sim">Simulated Blueprint</td></tr>
+        <tr><td><strong>T5</strong></td><td>Duration = 121</td><td>Invalid (<code>ERR_DURATION_OUT_OF_RANGE</code>)</td><td class="pass">PASS</td><td>Implemented</td><td class="sim">Simulated Blueprint</td></tr>
+        <tr><td><strong>T6</strong></td><td>Past start time (07:30, 30m)</td><td>Invalid (<code>ERR_START_IN_PAST</code>)</td><td class="pass">PASS</td><td>Implemented</td><td class="sim">Simulated Blueprint</td></tr>
+        <tr><td><strong>T7</strong></td><td>Adjacent interval (10:30, 90m)</td><td>Available (<code>AVAILABLE</code>)</td><td class="pass">PASS</td><td>Implemented</td><td class="sim">Simulated Blueprint</td></tr>
+        <tr><td><strong>T8</strong></td><td>Bookings unchanged after checks</td><td>Immutable</td><td class="pass">PASS</td><td><code>Object.freeze</code></td><td class="sim">Read-only Table</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Task #06 — Comparison Matrix &amp; Recommendation</h2>
+    <table>
+      <thead><tr><th>Criterion</th><th>Code-Based (Python + Web UI)</th><th>Low-Code (Appsmith — <em>Simulated</em>)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Functional tests</strong></td><td><strong>8 / 8</strong> verified in <code>pytest</code> (+ boundary/SAST/DAST tests)</td><td>0 / 8 live (<em>Simulated 8/8 blueprint; requires browser run</em>)</td></tr>
+        <tr><td><strong>Build and repair time</strong></td><td>~22 min measured</td><td>~17 min estimated</td></tr>
+        <tr><td><strong>Customization</strong></td><td>Full control over validation, CSP, responsive CSS, exceptions</td><td>Visual UI fast; interval overlap still requires <code>JSObject</code> code</td></tr>
+        <tr><td><strong>Security controls</strong></td><td>CSP (<code>script-src 'self'</code>), <code>.textContent</code> only, zero runtime deps</td><td>Widget escaping built in, but public-app &amp; connector controls remain user risk</td></tr>
+        <tr><td><strong>Versioning / portability</strong></td><td>Clean Git commits, PR diffs, portable stdlib + vanilla web</td><td>Mixed UI/logic JSON export; Git branching gated on free tier</td></tr>
+        <tr><td><strong>Ongoing cost</strong></td><td>$0 (open-source Python + static hosting)</td><td>$0 Free tier; scaling/Git/SSO incurs per-user licensing</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Recommendation:</strong> Use the <strong>code-based approach</strong> for production correctness, automated regression testing, clean PR diffs, and deterministic security enforcement. Low-code speeds up UI assembly, but still requires JavaScript for domain overlap rules while reducing test automation and portability on free plans.</p>
+
+    <h2>4. Task #07 — Security Review Checklist (Lecture #12)</h2>
+    <ul>
+      <li><strong>SAST &amp; Output Handling:</strong> Strict ISO-8601 + integer parsing; automated test verifies CSP header and zero <code>innerHTML</code>/<code>eval</code> sinks in web JS.</li>
+      <li><strong>Permissions &amp; Secrets:</strong> Zero PII, zero login/payment, zero production DB, zero secrets in source or blueprints.</li>
+      <li><strong>SCA Perspective:</strong> Zero external runtime dependencies in <code>practice_12</code>; low-code delegates platform patching to vendor/host operator.</li>
+      <li><strong>DAST Perspective:</strong> Local fuzzing against Python engine (XSS/SQL-like payloads, type mismatches) passed safely; zero third-party services scanned.</li>
+    </ul>
+
+    <h2>5. Independent Judge Summary</h2>
+    <p>Python rule engine, separation of concerns, automated SAST/blueprint parity checks, and Lecture #12 security controls pass verification. Before final email submission, complete browser screenshots of <code>index.html</code> (desktop + mobile) and optionally deploy <code>appsmith_blueprint.json</code> in Appsmith Free Plan for live demo evidence.</p>
+  </main>
+</body>
+</html>

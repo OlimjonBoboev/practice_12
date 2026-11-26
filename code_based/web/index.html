@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none';"
+  />
+  <title>Smart Campus Room Availability Checker (Code-Based)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Smart Campus Room Availability Checker</h1>
+      <p id="room-title" class="subtitle"></p>
+    </header>
+
+    <div class="grid">
+      <section class="card" aria-label="Availability Check Form">
+        <h2>Check Availability</h2>
+        <form id="checker-form" novalidate>
+          <div class="field">
+            <label for="start-time">Future Start Time</label>
+            <input id="start-time" type="datetime-local" value="2026-12-01T10:45" required />
+          </div>
+
+          <div class="field">
+            <label for="duration-minutes">Duration (1 - 120 minutes)</label>
+            <input id="duration-minutes" type="number" value="60" min="1" max="120" step="1" required />
+          </div>
+
+          <div class="field checkbox-field">
+            <label for="room-blocked">
+              <input id="room-blocked" type="checkbox" />
+              Room is currently blocked
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="reference-clock">Optional Reference Clock (for deterministic replay)</label>
+            <input id="reference-clock" type="datetime-local" value="" />
+            <span class="hint">Leave blank to use live system clock, or load T1-T8 reference (2026-12-01 08:00).</span>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Check Availability</button>
+            <button type="button" id="btn-preset-clock" class="btn btn-secondary">Load T1 Preset</button>
+          </div>
+        </form>
+
+        <div id="result-banner" class="result-banner hidden" role="status" aria-live="polite">
+          <div class="result-header">
+            <strong id="result-decision"></strong>
+            <span id="result-code" class="code-pill"></span>
+          </div>
+          <p id="result-message"></p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Fixed Existing Bookings">
+        <h2>Fixed Existing Bookings (Read-Only)</h2>
+        <p class="subtitle">Fictional schedule; checks never modify these records (AC5 / T8).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Session</th>
+                <th>Time Window</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card card-full" aria-label="Contract Acceptance Test Suite">
+      <div class="result-header">
+        <h2>Contract Verification Suite (T1 - T8)</h2>
+        <button type="button" id="btn-run-suite" class="btn btn-secondary">Run T1 - T8 Suite</button>
+      </div>
+      <p id="suite-summary" class="subtitle">Click "Run T1 - T8 Suite" to verify all 8 shared contract cases in browser.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Scenario</th>
+              <th>Expected</th>
+              <th>Observed</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="suite-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="validator.js"></script>
+  <script src="availability.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
